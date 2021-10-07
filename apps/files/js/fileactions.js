@@ -234,16 +234,26 @@
 					actions = $.extend(actions, this.actions[mime]);
 				}
 			}
+
 			var filteredActions = {};
+			var self = this;
 			$.each(actions, function(name, action) {
-				if ((action.permissions === OC.PERMISSION_NONE || action.permissions & permissions) &&
-					(!filename || filename === '' ||
-						!action.filename || action.filename === '' || action.filename === filename)) {
+				if (self.allowedPermissions(action.permissions, permissions) &&
+					self.allowedFilename(action.filename, filename)) {
 					filteredActions[name] = action;
 				}
 			});
 
 			return filteredActions;
+		},
+
+
+		allowedPermissions: function(action, permissions) {
+			return (action === OC.PERMISSION_NONE || (action & permissions));
+		},
+
+		allowedFilename: function(action, filename) {
+			return (!filename || filename === '' || !action || action === '' || action === filename);
 		},
 
 		/**
